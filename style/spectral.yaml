@@ -63,7 +63,7 @@ rules:
     then:
       function: pattern
       functionOptions:
-        match: "^\/([a-z0-9]+(-[a-z0-9]+)*)?(\/[a-z0-9]+(-[a-z0-9]+)*|\/{.+})*$" 
+        match: "^\/([a-z0-9]+(-[a-z0-9]+)*)?(\/[a-z0-9]+(-[a-z0-9]+)*|\/{.+})*(:[a-z][a-zA-Z0-9]*)?$" 
 
 # Operations
   ensure-endpoint-summary:
@@ -144,15 +144,15 @@ rules:
         type: camel
 
   ensure-properties-camel-case-alphanumeric:
-    description: All JSON Schema properties MUST follow fields-camelCase and be ASCII alphanumeric characters or `_`.
+    description: All JSON Schema properties MUST be camelCase and ASCII alphanumeric. Acronyms keep Go casing (e.g. accountID), see rule 2.9.
     severity: error
     recommended: true
-    message: "{{property}} MUST follow camelCase and be ASCII alphanumeric characters or `_`"
-    given: $.definitions..properties[*]~
+    message: "{{property}} MUST be camelCase and ASCII alphanumeric (acronyms keep Go casing, e.g. accountID)"
+    given: $.components.schemas..properties[*]~
     then:
-      function: casing
+      function: pattern
       functionOptions:
-        type: camel
+        match: "/^[a-z][a-zA-Z0-9]*$/"
 
   ensure-request-GET-and-DELETE-no-body:
     description: "GET and DELETE requests MUST NOT accept parameters in 'body'"
@@ -216,6 +216,16 @@ rules:
       function: pattern
       functionOptions:
         match: "/At$/"
+
+  recommend-spelled-out-unit-suffix:
+    description: Property names must not end in an abbreviated or prefixed unit. Spell out the SI unit instead (e.g. powerWatts, durationSeconds).
+    message: "Property '{{property}}' ends in an abbreviated or non-standard unit. Use a spelled-out SI unit suffix (see rule 3.10)."
+    severity: hint
+    given: $.components.schemas..properties[*]~
+    then:
+      function: pattern
+      functionOptions:
+        notMatch: "/(_(w|kw|wh|kwh|ms|s|sec|min|h)|(W|Kw|KW|Wh|KWh|Ms|Sec|Secs|Mins|Hr|Hrs|Pct|Perc|Kilowatts?|Milliwatts?|Megawatts?|Milliseconds|Minutes|(?<!Watt)Hours|KilowattHours))$/"
 
   recommend-capitalized-enums:
     description: Recommends capitalized enum values.
